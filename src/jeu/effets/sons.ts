@@ -3,7 +3,7 @@ import type { Personnage, Son } from '../moteur/types';
 import { charger } from './fichiers';
 import { type Audio, lireAudio, ouvrirSortie } from './sortie';
 
-const GRESILLEMENT = { debut: 0.0015, fin: 0.045 };
+const GRESILLEMENT = { debut: 0.0015, fin: 0.018 };
 
 interface Note {
   frequence: number;
