@@ -1,0 +1,17 @@
+/* Le tableau de bord. Dedans, 1cqw = 1 % de sa propre largeur. */
+.tableau-de-bord { aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; background: #f4f6fb; color: #0b0d12; }
+.tableau-de-bord > div { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+.tableau-de-bord header { display: flex; align-items: baseline; justify-content: space-between; padding: 2cqw 3.5cqw; background: #2349ff; color: #fff; font-size: 3.8cqw; }
+.tableau-de-bord header b { font: 500 5.6cqw/1.1 var(--titre); }
+.tableau-de-bord ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5cqw; margin: 0; padding: 3cqw 3.5cqw; list-style: none; }
+.tableau-de-bord li { display: grid; place-content: center; justify-items: center; border-radius: 1.5cqw; background: #fff; box-shadow: 0 .3cqw 1.2cqw #0b0d1226; font-size: 3.5cqw; line-height: 1.2; }
+.tableau-de-bord li b { font: 500 12cqw/1 var(--titre); color: #24513a; }
+.tableau-de-bord p { display: flex; align-items: center; justify-content: space-between; margin: 0 3.5cqw 3cqw; padding: 2.2cqw 3cqw; border-radius: 1.5cqw; background: #f2cf3d; font-size: 4.2cqw; line-height: 1.2; }
+
+/* Posé sur la dalle dessinée : le bord droit est le plus proche, le gauche s'éloigne. Valeurs calculées depuis les quatre coins du dessin. */
+.tableau-de-bord.au-mur { position: absolute; right: 12.25%; top: 37.04%; width: 23.64cqw; transform-origin: 100% 50%; transform: skewY(-2deg) perspective(47.16cqw) rotateY(-56.6deg); filter: brightness(.94) sepia(.08); z-index: -3; }
+.voir-tableau { cursor: zoom-in; }
+.voir-tableau:hover, .voir-tableau:focus-visible { box-shadow: 0 0 2cqw .5cqw #ffe28a; }
+[data-plan=reunion] .voir-tableau { animation: pulse 2s infinite; }
+.loupe .tableau-de-bord { flex: none; align-self: center; width: min(72%, calc((56.25cqw - 90px) * 1.77)); border: min(1.1cqw, 12px) solid #2e2f2d; box-sizing: border-box; box-shadow: 0 10px 40px #000; }
+@media (max-aspect-ratio: 1/1) { .loupe .tableau-de-bord { width: 100%; } }

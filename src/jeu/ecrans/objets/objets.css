@@ -1,0 +1,89 @@
+/* Les objets que le joueur peut toucher. Toutes les tailles sont en % de l'objet : il peut changer de place et de taille. */
+@property --lampe { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --voyant { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --telephone { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.objet { position: absolute; width: 100%; height: 100%; filter: drop-shadow(0 .35cqw .35cqw #0009); }
+.toucher { position: absolute; min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 1cqw; }
+.toucher:disabled { pointer-events: none; }
+.toucher[hidden] { display: none; }
+/* `lumiere` éclaire le décor, `lueur` brille par-dessus. Leur dégradé déborde de l'objet. */
+.lumiere, .lueur { position: absolute; pointer-events: none; mix-blend-mode: screen; }
+.lumiere::before, .lueur::before { content: ''; position: absolute; }
+
+/* Le téléphone : il vibre, et son écran éclaire en bleu-vert. */
+.objet-telephone { transform-origin: 45% 90%; }
+.lumiere-telephone, .lueur-telephone { transition: --telephone .12s; }
+.appel { --telephone: .3; }
+.appel.sonne { --telephone: 1; }
+.objet-telephone.sonne { animation: sonne .65s infinite; }
+.lumiere-telephone::before { inset: -130% -140%; opacity: var(--telephone); background: radial-gradient(closest-side, #4df5dc, #17a39a88 45%, #0000 100%); }
+.lueur-telephone::before { inset: -50%; opacity: calc(var(--telephone) * .8); background: radial-gradient(26% 27% at 61% 36%, #7dfff0, #1fd6c455 35%, #0000 100%); }
+@keyframes sonne { 0%, 100% { transform: none; } 12%, 37%, 62%, 87% { transform: rotate(1.6deg) translateY(-.3%); } 25%, 50%, 75% { transform: rotate(-1.6deg); } }
+
+/* La lampe */
+.eteinte, [data-scene=noir] :is(.lumiere-lampe, .lueur-lampe) { --lampe: 0 !important; }
+/* Mesuré sur le dessin : le bord de l'abat-jour penche de 34,7°, et son milieu est à 23 % / 34,8 % de la lampe.
+   La lumière est un ovale étiré dans l'axe de la lampe. Elle s'éteint en douceur avant les bords,
+   et ne s'ouvre pas plus que l'abat-jour, dont les côtés font 23° avec cet axe.
+   Leur point de rencontre, --sommet, est dans l'abat-jour, à 62,7 % de la largeur de la lampe au-dessus du bord. */
+:is(.lumiere-lampe, .lueur-lampe)::before { left: 23%; top: 34.8%; aspect-ratio: 2; transform-origin: 50% 0; transform: translateX(-50%) rotate(34.7deg); 
+  mask: radial-gradient(var(--ovale), #000 25%, #000d 45%, #0008 65%, #0003 84%, #0000), conic-gradient(from 180deg at 50% var(--sommet), #000 5deg, #000c 13deg, #0007 21deg, #0002 29deg, #0000 36deg 324deg, #0002 331deg, #0007 339deg, #000c 347deg, #000 355deg); mask-composite: intersect; }
+.lumiere-lampe::before { --sommet: -17.9%; --ovale: 19% 66% at 50% 40%; width: 700%; opacity: var(--lampe); background: radial-gradient(circle farthest-side at 50% 0, #fff0cf, #ffcf86 40%, #e6a654aa 70%, #0000 100%); }
+/* Ce que les murs et le bureau renvoient : sans cela, tout serait noir derrière l'abat-jour. */
+.lumiere-lampe::after { content: ''; position: absolute; inset: -350%; opacity: calc(var(--lampe) * .55); background: radial-gradient(39% 28% at 44.8% 55.5%, #ffe2a6, #d98e3a88 45%, #0000 100%); }
+.lueur-lampe::before { --sommet: -62.7%; --ovale: 34% 85% at 50% 15%; width: 200%; opacity: calc(var(--lampe) * .6); background: radial-gradient(circle farthest-side at 50% 0, #ffe2a0, #ffb84755 35%, #0000 100%); }
+/* L'intérieur de l'abat-jour, éclairé depuis l'ampoule. */
+.lueur-lampe::after { content: ''; position: absolute; left: 23%; top: 34.8%; width: 49%; aspect-ratio: 3.15; border-radius: 50%; transform: translate(-50%, -50%) rotate(34.7deg); opacity: calc(var(--lampe) * .9); background: radial-gradient(circle at 51% 25%, #fffdf2 0 9%, #ffe39acc 20%, #f5a94088 60%, #d98a2a55); }
+
+/* La multiprise : son bouton rouge est à 67,5 % de sa largeur et 11 % de sa hauteur.
+   Sa lumière remplace celle de la lampe au lieu de s'y ajouter : juste sous l'ampoule, le rouge serait délavé. */
+.lumiere-multiprise { mix-blend-mode: normal; }
+.lumiere-multiprise::before { inset: -150%; opacity: var(--voyant); background: radial-gradient(36% 26% at 54.4% 40.3%, #ff5040d8 8%, #f0402cb0 30%, #d0301c55 60%, #0000 100%); }
+.lueur-multiprise::before { inset: -150%; opacity: var(--voyant); background: radial-gradient(12% 12% at 54.4% 40.3%, #ff6a50 8%, #ff2a10b0 24%, #ff200033 50%, #0000 100%); animation: bat 1.6s ease-in-out infinite; }
+/* Le joueur ne trouve pas : le rouge bat plus fort et plus large, sans jamais dépasser une fois par seconde. */
+.cherche .lueur-multiprise::before { background: radial-gradient(20% 20% at 54.4% 40.3%, #ffb0a0 8%, #ff3a1cd8 26%, #ff200050 58%, #0000 100%); animation-duration: 1s; }
+[data-scene=noir] .lueur-multiprise::before { animation: none; }
+@keyframes bat { 50% { opacity: calc(var(--voyant) * .45); } }
+
+/* La souris : une seule pose visible à la fois. */
+.souris { position: absolute; transform-origin: 38% 35%; filter: drop-shadow(-.2cqw .3cqw .25cqw #0008); }
+.souris > * { position: absolute; inset: 0; visibility: hidden; }
+.souris[data-pose=souris-cachee] .souris-cachee, .souris[data-pose=souris-surprise] .souris-surprise, :is([data-pose=course], [data-pose=saut]) > .souris-fuite { visibility: visible; }
+.souris[data-pose=souris-surprise] { animation: sursaut .3s ease-out; }
+/* Vers la multiprise : elle passe à droite du bouton rouge, puis saute derrière et y reste. */
+.souris[data-pose=course] { translate: 7.2cqw -13.6cqw; scale: .42; rotate: 50deg; transition: translate 1.15s cubic-bezier(.5, 0, .7, .8), scale 1.15s, rotate .25s; }
+.souris:is([data-pose=saut], [data-pose=partie]) { translate: 3.4cqw -15.2cqw; scale: .34; }
+.souris[data-pose=saut] { transition: translate .42s ease-in, scale .42s, rotate .12s; animation: saut .42s ease-out; }
+.souris[data-pose=course] .souris-fuite { animation: trotte .14s infinite alternate; }
+/* La queue ne se touche pas. */
+.prendre-souris { clip-path: inset(0 0 32% 0); }
+@keyframes sursaut { 50% { transform: translateY(-1cqw); } }
+@keyframes saut { 45% { transform: translateY(-4.5cqw); } }
+@keyframes trotte { from { transform: rotate(-5deg); } to { transform: translateY(-.3cqw) rotate(5deg); } }
+
+/* L'imprimante : une pose par temps, 5 secondes en tout. */
+.imprimante { position: absolute; filter: drop-shadow(0 .4cqw .5cqw #0009); }
+.pose-imprimante { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pose-imprimante:not(:first-child, .a-prendre) { opacity: 0; }
+.imprime { animation: vibre .09s 55 alternate; }
+.imprime .pose-imprimante:nth-child(1) { animation: pose-a 5s both; }
+.imprime .pose-imprimante:nth-child(2) { animation: pose-b 5s both; }
+.imprime .pose-imprimante:nth-child(3) { animation: pose-c 5s both; }
+@keyframes vibre { from { transform: translate(-.05cqw, .04cqw) rotate(-.12deg); } to { transform: translate(.06cqw, -.03cqw) rotate(.12deg); } }
+/* Si le joueur attend trop longtemps, la feuille frémit. Elle tient à la fente de l'imprimante. */
+.a-prendre { transform-origin: 52% 48%; animation: fremit 2.6s 4s infinite; }
+@keyframes fremit { 0%, 26%, 100% { transform: none; } 4%, 13%, 22% { transform: rotate(1.3deg) scaleY(1.02); } 8%, 17% { transform: rotate(-1.3deg); } }
+.feuille-en-main { position: absolute; object-fit: contain; filter: drop-shadow(0 .8cqw 1.2cqw #000b); animation: en-main .5s cubic-bezier(.2, .8, .3, 1); }
+@keyframes en-main { from { transform: translate(33cqw, 12cqw) scale(.3) rotate(8deg); opacity: .4; } }
+@keyframes pose-a { 0%, 29% { opacity: 1; } 30%, 100% { opacity: 0; } }
+@keyframes pose-b { 0%, 29% { opacity: 0; } 30%, 64% { opacity: 1; } 65%, 100% { opacity: 0; } }
+@keyframes pose-c { 0%, 64% { opacity: 0; } 65%, 100% { opacity: 1; } }
+
+/* Les voyants des serveurs */
+.voyants { position: absolute; inset: 0; pointer-events: none; }
+.voyants i { position: absolute; width: .5cqw; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(#fff 5%, var(--led) 55%); box-shadow: 0 0 .7cqw .18cqw var(--led); animation: diode linear infinite; }
+.vert { --led: #5dff62; }
+.orange { --led: #ff9a3c; }
+@keyframes diode { 0%, 46%, 58%, 71% { opacity: 1; } 47%, 57%, 72%, 100% { opacity: .08; } }
+@media (prefers-reduced-motion: reduce) { .voyants i { animation: none; } .imprime, .a-prendre, .feuille-en-main { animation: none; } .souris, .souris *, .objet-telephone, .lueur-multiprise::before { animation: none !important; } }

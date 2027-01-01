@@ -1,0 +1,315 @@
+/* Le jeu tient dans un cadre 16:9. Les tailles en cqw suivent sa largeur. */
+body { background: var(--encre); color: var(--creme); overflow-x: clip; }
+#jeu { position: relative; width: min(100vw, calc((100dvh - 34px) * 16 / 9)); margin: auto; container-type: inline-size; }
+.scene { position: relative; aspect-ratio: 16 / 9; overflow: clip; background: #000; container-type: inline-size; }
+.plan { position: absolute; inset: 0; isolation: isolate; animation: arrive .6s; }
+.plan.sort { animation: none; opacity: 0; transition: opacity .6s; }
+@keyframes arrive { from { opacity: 0; } }
+footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 20px; padding: 1px 12px; font-size: 13px; line-height: 20px; text-align: center; color: #faf6eaaa; }
+footer .pages { padding: 0; }
+
+/* Visuels */
+.visuel { display: block; width: 100%; height: 100%; object-fit: contain; }
+.visuel.decor { position: absolute; inset: 0; object-fit: cover; }
+.visuel.pose { position: absolute; object-position: bottom; }
+.visuel.pose[hidden] { display: none; }
+/* La table où l'on range les post-it de Nadia : une surface nue, sans dessin. */
+.visuel.uni { background: #c9c4b4; }
+/* La place de la dalle dans l'image du bureau. */
+:root { --moniteur-x: 30.5%; --moniteur-y: 9.3%; --moniteur-l: 39.1%; --moniteur-h: 46.7%; }
+
+/* L'écran de la salle technique, à la même place que celui du bureau */
+.moniteur { position: absolute; left: var(--moniteur-x); top: var(--moniteur-y); width: var(--moniteur-l); height: var(--moniteur-h); display: grid; place-content: center; gap: .8cqw; text-align: center; background: #0d2430; color: #7dfff0; font-size: 1.5cqw; }
+.moniteur[hidden] { display: none; }
+.moniteur p { margin: 0; }
+/* La caméra s'approche de l'écran, et laisse la place de la bulle en dessous. */
+[data-plan=ordinateur] { transform-origin: 50% 32.7%; transform: translateY(6.8%) scale(1.6); animation: arrive .3s, approche .9s cubic-bezier(.5, 0, .2, 1); }
+[data-plan=ordinateur].sort { animation: none; }
+@keyframes approche { from { transform: none; } }
+.moniteur p:first-child { font: 500 2.1cqw/1.1 var(--titre); color: #fff; }
+.flou .decor { filter: blur(.6cqw); scale: 1.05; }
+/* La lumière de l'open space est peinte dans le décor : les personnages prennent sa teinte et une ombre douce. */
+.plan:is([data-plan=openspace], .flou) > .pose { filter: brightness(.95) sepia(.14) drop-shadow(.5cqw .7cqw 1.1cqw #2a241a80); }
+.flou > .pose.meuble { filter: brightness(.92) sepia(.16) blur(.24cqw); }
+/* Chez Marc, le bazar se fond dans le décor. Les deux piles, plus proches, restent un peu plus nettes. */
+[data-plan^=marc] > .pose.meuble { filter: brightness(.92) sepia(.16) blur(.8cqw); }
+[data-plan^=marc] > .pose.avant { filter: brightness(.92) sepia(.16) blur(.4cqw); }
+[data-plan=openspace] > .pose.meuble { filter: brightness(.9) sepia(.18) drop-shadow(.1cqw .2cqw .25cqw #2a241a90); }
+[data-plan^=reunion] > .pose:not(.meuble) { filter: brightness(.97) sepia(.12) drop-shadow(.2cqw .4cqw .6cqw #2a241a70); }
+[data-plan=porte] > .pose { filter: brightness(.96) sepia(.1) drop-shadow(.1cqw .3cqw .3cqw #2a241a90); }
+[data-plan=openspace] > .pose.loin { filter: brightness(.9) sepia(.2) drop-shadow(.2cqw .1cqw .3cqw #2a241a90); }
+
+/* Axem Bot : le cadre est celui du corps, les mains et les halos en dépassent. cqw = largeur du corps. */
+.axembot { position: absolute; aspect-ratio: 526 / 505; container-type: inline-size; animation: flotte 4s ease-in-out infinite; }
+.axembot.grand { left: 28%; top: 28%; width: 21%; }
+.axembot.petit { right: 13%; top: 3%; width: 10.5%; }
+.axembot.table { left: 59%; top: 42%; width: 11.5%; z-index: -1; }
+.axembot > * { position: absolute; }
+.axembot-corps { inset: 0; }
+.axembot-plaque { left: 9%; top: 22.3%; width: 14.8%; height: 46%; display: grid; justify-items: center; align-content: space-evenly; color: #1b5fc0; font: 900 12.4cqw/.72 var(--marque); }
+.axembot-main { animation: flotte-main 3.1s ease-in-out infinite; }
+.axembot-main.gauche { left: -49.3%; top: 9%; width: 32.2%; height: 55.3%; }
+.axembot-main.droite { left: 103.3%; top: .4%; width: 25.5%; height: 46.2%; animation-duration: 3.7s; animation-delay: -1.4s; }
+.axembot-carnet { left: 66%; top: 74%; width: 50%; height: 38%; }
+.axembot:not(.petit) .axembot-carnet, .oeil-ferme .axembot-carnet { display: none; }
+/* La paupière couvre l'œil dessiné : fermée pendant « Je n'ai rien vu », et le temps d'un clignement. */
+.axembot-paupiere { left: 45.6%; top: 18%; width: 22.8%; height: 23.6%; border: 1.1cqw solid #35322c; border-radius: 50%; background: linear-gradient(#d9c7a5 62%, #35322c 62% 67%, #eadfc8 67%); opacity: 0; animation: cligne 5s infinite; }
+:is(.oeil-ferme, .oeil-ferme ~ .panneau) .axembot-paupiere { opacity: 1; animation: none; }
+/* Le clin d'œil : plus long qu'un clignement, et tout le corps penche. */
+:is(.oeil-clin, .oeil-clin ~ .panneau) .axembot-paupiere { animation: clin 3.2s .5s infinite; }
+:is(.oeil-clin, .oeil-clin ~ .panneau) .axembot-corps { animation: penche 3.2s .5s infinite; }
+@keyframes clin { 0%, 30%, 100% { opacity: 0; } 4%, 26% { opacity: 1; } }
+@keyframes penche { 0%, 34%, 100% { rotate: 0deg; } 6%, 26% { rotate: 2deg; } }
+/* Les halos d'énergie, du bleu de son œil : deux anneaux qui respirent, plus vifs quand il parle. */
+.halo { position: absolute; left: 24%; top: 104%; width: 54%; height: 19%; border: 2cqw solid #2b7be0; border-radius: 50%; box-shadow: 0 0 5cqw #2b7be0, inset 0 0 4cqw #2b7be0; opacity: .6; animation: respire 2.6s ease-in-out infinite; transition: filter .3s, border-color .4s, box-shadow .4s; }
+.halo::before { content: ''; position: absolute; inset: -2cqw; border: 1cqw solid #7db8ff; border-radius: 50%; animation: onde 2.6s ease-out infinite; }
+.axembot-main .halo { left: 8%; top: 97%; width: 84%; height: 20%; border-width: 1.3cqw; }
+.axembot-main > .visuel { position: relative; } /* La main passe devant ses halos. */
+.axembot-parle .halo { filter: brightness(1.12) drop-shadow(0 0 4cqw #2b7be0); opacity: 1; animation-duration: .9s; }
+.axembot-parle .halo::before { animation-duration: 1.2s; }
+@keyframes respire { 50% { opacity: 1; scale: 1.06; } }
+@keyframes onde { from { scale: 1; opacity: .8; } to { scale: 1.45 1.6; opacity: 0; } }
+@keyframes flotte-main { 50% { translate: 0 -7%; rotate: 3deg; } }
+@keyframes flotte { 50% { translate: 0 -4%; } }
+@keyframes cligne { 0%, 95%, 99%, 100% { opacity: 0; } 96%, 98% { opacity: 1; } }
+
+/* La profondeur, du fond vers l'avant. Le meuble de devant et le reste gardent leur ordre dans la page. */
+.plan > .decor:not(.devant) { z-index: -4; }
+.plan > .voyants { z-index: -3; }
+.plan > .loin { z-index: -2; }
+
+/* Dans l'open space, sa place est au milieu du couloir. Ses trajets sont dans plans.ts : `x` et `y` de `base` sont le centre de cette place. */
+[data-plan=openspace] .axembot.petit { right: auto; left: 48.25%; top: 65.9%; width: 9.5%; }
+
+/* Ses mains s'attrapent. Pendant ce temps, il attend. */
+.saisissable { cursor: grab; touch-action: none; user-select: none; }
+.saisissable:active { cursor: grabbing; }
+.axembot.retenu > .axembot-main { animation-play-state: paused !important; }
+
+/* Chez AXEM, la lumière est chaude : le bleu se fait discret. */
+[data-plan=axem] .halo { border-color: #4f86c890; box-shadow: 0 0 4cqw #5b93d855, inset 0 0 3cqw #5b93d855; filter: none; }
+
+/* Le halo d'une main s'éteint quand on la saisit. Au retour, deux anneaux un peu plus grands l'aident à freiner : voir moteur/retour.ts. */
+.axembot-main.deplacee .halo { --renfort: calc(var(--energie) - 1); animation: none; opacity: min(1, var(--energie)); scale: min(1.05, .3 + var(--energie) * .7); filter: brightness(calc(1.08 + var(--renfort) * .1)); }
+.axembot-main.deplacee .halo::before { animation: none; border-width: 1.3cqw; opacity: var(--renfort); scale: calc(1 + var(--renfort) * .16); }
+.axembot-main.deplacee .halo::after { content: ''; position: absolute; inset: -2cqw; border: 1.3cqw solid #7db8ff; border-radius: 50%; opacity: calc(var(--renfort) * .75); scale: calc(1 + var(--renfort) * .45); }
+[data-plan=axem] .axembot-main > .halo::before, [data-plan=axem] .axembot-main > .halo::after { border-color: #6fa4e4; }
+.axembot-main.tenue .halo { transition: opacity .15s, scale .15s; }
+
+/* Zones cliquables : halo au survol, légère pulsation au doigt */
+.zone { position: absolute; padding: 0; background: none; border: 0; border-radius: 1cqw; color: #fff; font-weight: 600; font-size: max(11px, 1.5cqw); line-height: 1.2; }
+.zone { text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+/* Le nom est au-dessus du rectangle, qui colle au personnage. */
+.zone span { position: absolute; left: 50%; bottom: calc(100% + .5cqw); width: max-content; max-width: 13cqw; translate: -50%; }
+/* Au doigt, un personnage lointain reste facile à toucher. */
+@media (pointer: coarse) { .zone::after { content: ''; position: absolute; inset: min(0px, calc((100% - 32px) / 2)); } }
+.zone:disabled { cursor: default; color: #fff; opacity: .65; }
+.zone:enabled:hover { box-shadow: 0 0 2cqw .6cqw #ffe28a, inset 0 0 2cqw #ffe28a99; }
+@media (hover: none) { .zone:enabled { animation: pulse 2s infinite; } }
+@keyframes pulse { 50% { box-shadow: 0 0 1.6cqw .4cqw #ffe28a; } }
+
+/* Post-it */
+.postit { display: grid; place-items: center; text-align: center; background: url(./assets/objets/postit.webp) center / 100% 100%; color: #2a2410; font: 600 18px/1.05 var(--main); padding: 6px 12px; border: 0; filter: drop-shadow(0 3px 4px #0006); }
+.rangee { position: absolute; inset: 24% 18% auto 4%; display: flex; gap: 1cqw; margin: 0; padding: 0; list-style: none; }
+.rangee .postit { flex: 1; aspect-ratio: 1; font-size: 1.7cqw; padding: .4cqw; animation: arrive .8s; }
+.mon-postit { position: absolute; z-index: 3; top: 10px; left: 10px; }
+.mon-postit[hidden], .contenu[hidden] { display: none; }
+.ouvrir-postit { min-width: 64px; min-height: 52px; border: 0; background: url(./assets/objets/postit.webp) center / 100% 100%; color: #2a2410; font: 600 20px/1 var(--main); filter: drop-shadow(0 3px 6px #0006); rotate: -3deg; }
+.feuille { background: #f4e48e; color: #2a2410; padding: 14px 16px; font: 600 20px/1.2 var(--main); width: min(290px, 80cqw); box-shadow: 0 6px 18px #0007; }
+.feuille b { font-size: 22px; }
+.feuille ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.feuille .faite { opacity: .55; text-decoration: line-through; }
+.feuille .notes:empty { display: none; }
+.feuille .notes { border-top: 1px dashed #2a241066; padding-top: 8px; font-size: 18px; }
+.jeter { border: 0; background: #fff6; color: inherit; font: inherit; min-height: 44px; padding: 0 10px; }
+
+/* Panneau : dialogues, choix, mini-jeux */
+.panneau { position: absolute; inset: 0; pointer-events: none; display: grid; align-content: end; }
+.panneau:has(.fenetre) { align-content: safe center; }
+.panneau > * { pointer-events: auto; }
+/* Bulles de BD : papier crème, trait et texte gris sombre. La miniature dit qui parle ; le joueur n'en a pas, sa bulle descend vers lui. */
+:root { --papier: #faf3df; --trait: #3a3a3f; }
+.dialogue { display: flex; align-items: center; gap: 30px; margin: 0 3% 2%; cursor: pointer; color: var(--trait); }
+.dialogue p { margin: 0; }
+.dialogue:is(.de-joueur, .de-pensee) { justify-content: end; margin-bottom: 34px; }
+.bulle { position: relative; max-width: min(760px, 74%); display: grid; min-width: 110px; padding: 13px 20px 11px; animation: bulle .22s ease-out; }
+.parole { background: var(--papier); border: 3px solid var(--trait); border-radius: 34px 28px 36px 26px / 28px 34px 26px 36px; box-shadow: 0 4px 14px #0005; }
+/* La pointe : un triangle au trait, un autre au papier par-dessus. Pour le joueur, elle part du bas. */
+.parole::before, .parole::after { content: ''; position: absolute; top: 50%; right: 100%; width: 24px; height: 26px; margin-top: -13px; background: var(--trait); clip-path: polygon(100% 0, 0 78%, 100% 100%); }
+.parole::after { width: 18px; height: 17px; margin: -9px -3px 0 0; background: var(--papier); }
+.de-joueur .parole::before, .de-joueur .parole::after { top: 100%; right: 36px; margin: 0; clip-path: polygon(0 0, 100% 0, 78% 100%); }
+.de-joueur .parole::after { margin: -3px 4px 0 0; }
+/* Le nuage d'une pensée : son contour est tracé par nuage.ts. Deux petits ronds descendent vers le joueur. */
+.nuage { position: relative; isolation: isolate; padding: 24px 34px 22px; color: var(--trait); }
+.contour, .contour svg { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 5px #0004); }
+.contour path { fill: var(--papier); stroke: var(--trait); stroke-width: 3; stroke-linejoin: round; }
+.nuage::before, .nuage::after { content: ''; position: absolute; width: 17px; height: 14px; border: 3px solid var(--trait); border-radius: 50%; background: var(--papier); }
+.nuage::after { width: 11px; height: 10px; border-width: 2.5px; }
+.dialogue .nuage::before { right: 56px; bottom: -15px; }
+.dialogue .nuage::after { right: 42px; bottom: -26px; }
+@keyframes bulle { from { opacity: 0; scale: .94; } }
+.dialogue .texte { text-wrap: pretty; font-size: clamp(16px, 1.7cqw, 21px); line-height: 1.4; }
+.dialogue .nuage .texte { font-style: italic; }
+.dialogue.de-postit .texte { font: 600 26px/1.2 var(--main); }
+/* Toute la bulle se touche : le mot « Suite » peut rester petit, et son cadre au clavier ne couvre pas le texte. */
+.suivant { justify-self: end; margin-top: 4px; padding: 1px 10px; background: none; border: 0; border-radius: 12px; color: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.suivant:focus-visible { outline: 2px solid var(--trait); outline-offset: 0; text-decoration: none; }
+.panneau > .statique { cursor: default; pointer-events: none; } /* Elle ne gêne pas un clic sur le décor. */
+/* La réplique reste à gauche, les réponses à droite. Avec une boîte de jeu, la bulle passe dessous. */
+.panneau:has(> .statique + :is(.choix, .reponse)) { grid-template-columns: minmax(45%, 1fr) fit-content(55%); align-items: end; }
+.statique + .choix { margin: 0 20px 14px 0; }
+/* Le joueur écrit dans sa bulle. */
+.dialogue.reponse { width: min(430px, 46cqw); margin: 0 22px 34px 0; cursor: default; }
+.reponse .bulle { width: 100%; max-width: none; gap: 5px; }
+.reponse .bulle :is(input, textarea) { padding: 6px 4px; border: 0; border-bottom: 2px dashed #3a3a3f88; border-radius: 0; background: none; color: inherit; font: clamp(16px, 1.7cqw, 21px)/1.35 var(--texte); resize: none; }
+.reponse .bulle :is(input, textarea):focus { outline: none; border-bottom: 2px solid var(--bleu); }
+.reponse small { font-size: 13px; opacity: .75; }
+.actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; }
+.repondre { min-height: 40px; padding: 4px 16px; border: 0; border-radius: 20px; background: var(--bleu); color: #fff; font: 600 15px/1.2 var(--texte); cursor: pointer; }
+.repondre.discret { background: none; color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.panneau:has(> .fenetre):has(> .dialogue) { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; gap: 10px; padding-top: 8px; }
+.panneau:has(> .fenetre) > .dialogue { order: 1; }
+.panneau:has(> .dialogue) > .fenetre { max-height: 100%; }
+/* Les mini-jeux gardent leur place : la bulle qui apparaît dessous ne doit pas les faire bouger. */
+.panneau.panneau:has(> .jeu-postits) { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; gap: 10px; padding-top: 7cqw; }
+.panneau > .jeu-postits { align-self: start; max-height: 100%; }
+.portrait-de { position: relative; flex: none; width: clamp(68px, 9.5cqw, 116px); aspect-ratio: 1; border: 3px solid var(--trait); border-radius: 50%; background: #dfe6ff; overflow: hidden; }
+/* On cadre l'œil et le sourire : la plaque, sans ses lettres, reste hors champ. */
+.axembot-tete { position: absolute; left: 0; top: 2%; width: 100%; aspect-ratio: 526 / 505; container-type: inline-size; scale: 1.5; translate: -10% 6%; }
+.axembot-tete > * { position: absolute; }
+/* Une réplique se lit en quelques secondes : le premier clignement arrive vite. */
+.axembot-tete .axembot-paupiere { animation: cligne 4s -2.6s infinite; }
+/* Dessinés en pied : on ne garde que le visage. */
+.portrait-de:is(.portrait-nadia, .portrait-marc, .portrait-serge, .portrait-technicien, .portrait-technique) .visuel { object-fit: cover; object-position: top; }
+/* Lui est dessiné en pied, avec sa valise : on s'approche de son visage. */
+:is(.portrait-technicien, .portrait-technique) .visuel { transform-origin: 50% 0; scale: 1.2; translate: -11% 3%; }
+.portrait-postit .visuel { scale: .68; }
+.silhouette { height: 100%; display: grid; place-items: center; background: #ece5d2; }
+.silhouette svg { width: 100%; height: 100%; fill: currentColor; }
+.silhouette span { position: absolute; inset: auto 0 0; padding: 1px 0 7px; background: #3a3a3fdd; color: #fff; text-align: center; font: 600 clamp(11px, 1.1cqw, 13px)/1.2 var(--texte); }
+.portrait-machine .silhouette { background: #0d2430; }
+.portrait-machine .silhouette span { position: static; padding: 0 10px; background: none; color: #7dfff0; }
+.choix { margin: 0 3% 2%; display: grid; justify-items: end; gap: 8px; }
+.choix.centre { justify-items: center; }
+.option { min-height: 44px; padding: 8px 18px; text-align: left; background: var(--papier); color: var(--trait); border: 3px solid var(--trait); border-radius: 22px; font-weight: 600; }
+.option:hover { background: var(--bleu); color: #fff; }
+.fin { margin: 0; font: 500 44px/1 var(--titre); color: #fff; text-shadow: 0 2px 12px #000; }
+.carton { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; background: var(--encre); font: 500 clamp(24px, 4cqw, 46px)/1.1 var(--titre); animation: arrive .8s; }
+.fenetre { align-self: center; justify-self: center; width: min(720px, 92%); max-height: 94cqh; overflow: auto; background: var(--creme); color: var(--encre); border-radius: 10px; padding: 18px 20px; box-shadow: 0 12px 40px #0008; }
+.fenetre h2 { margin: 0 0 10px; font: 500 26px/1.1 var(--titre); }
+.fenetre.portrait { display: none; }
+.message { min-height: 1.5em; margin: 12px 0; font-weight: 600; }
+
+/* Formulaires */
+label { display: grid; gap: 4px; font-weight: 600; }
+input:not([type=checkbox]), textarea { width: 100%; padding: 10px 12px; border: 1px solid #0b0d1288; border-radius: 6px; background: #fff; color: var(--encre); font-size: 16px; font-weight: 400; }
+.boutons { display: flex; flex-wrap: wrap; gap: 10px; }
+input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(--bleu); flex: none; }
+
+/* Mini-jeux */
+.jeu-postits { background: #ded8c6; width: min(860px, 94%); }
+.a-placer, .places { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.a-placer { min-height: 96px; margin-bottom: 14px; }
+.jeu-postits .postit { min-height: 92px; }
+.jeu-postits [hidden] { display: none; }
+.a-placer .postit[aria-pressed=true] { outline: 4px solid var(--bleu); translate: 0 -4px; }
+.place:not(.postit) { min-height: 92px; border: 2px dashed #0b0d1288; background: #fff5; color: var(--encre); font: 500 26px/1 var(--titre); }
+.tremble { animation: tremble .5s infinite; }
+@keyframes tremble { 25% { rotate: 2deg; } 75% { rotate: -2deg; } }
+/* Sur l'écran de la salle technique : tout est en cqw, la caméra agrandit. */
+.moniteur:has(> .icones, > .sag) { display: block; text-align: left; }
+.icones { height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 1cqw; padding: 2cqw 1cqw; background: linear-gradient(#2b5d78, #1b4258); }
+.icone { display: grid; justify-items: center; align-content: start; gap: .5cqw; min-height: 9cqw; padding: .6cqw .2cqw; border: 0; border-radius: .5cqw; background: none; color: #fff; font: 600 1.1cqw/1.15 var(--texte); text-align: center; }
+.icone::before { content: ''; width: 4cqw; height: 3.2cqw; margin-top: .5cqw; background: #e4c266; clip-path: polygon(0 8%, 38% 8%, 46% 22%, 100% 22%, 100% 100%, 0 100%); }
+.icone:disabled { cursor: default; opacity: .75; }
+.icone:enabled::before { content: 'S'; display: grid; place-items: center; height: 4cqw; margin: 0; border-radius: .8cqw; background: var(--bleu); clip-path: none; font: 600 2.6cqw/1 var(--titre); }
+.icone:enabled { animation: ouvre-moi 1.8s infinite; }
+.icone:enabled:hover { background: #fff3; }
+@keyframes ouvre-moi { 50% { background: #ffe28a55; } }
+.sag { height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: .5cqw; padding: .8cqw 1.2cqw 1cqw; background: var(--creme); color: var(--encre); }
+.sag h2 { margin: -.8cqw -1.2cqw 0; padding: .6cqw 1.2cqw; background: var(--bleu); color: #fff; font: 500 1.6cqw/1.1 var(--titre); }
+.sag .bouton { justify-self: end; min-height: 0; padding: .6cqw 1.6cqw; border-radius: .4cqw; font-size: 1.3cqw; }
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1cqw; }
+.cases label { display: flex; align-items: center; gap: .7cqw; font-size: 1.25cqw; line-height: 1.15; cursor: pointer; }
+.cases input[type=checkbox] { width: 1.6cqw; height: 1.6cqw; }
+.brouillon p { margin: 10px 0; }
+.vide { width: 100%; min-height: 60px; border: 2px dashed var(--bleu); border-radius: 6px; background: #2349ff14; color: var(--bleu); font-weight: 600; }
+.mot { font: 600 24px/1.2 var(--main); color: var(--bleu); }
+.dernier-postit { background: none; box-shadow: none; display: grid; justify-items: center; }
+
+/* Le calque de la main la découpe aux bords du jeu : hors de l'image, elle n'allonge pas la page. */
+.calque-main { position: absolute; z-index: 4; inset: 0; overflow: clip; pointer-events: none; }
+/* La main d'Axem Bot : elle monte jusqu'à la case (--x, --y), appuie du bout du doigt, puis repart. */
+.main-volante { position: absolute; left: var(--x); top: var(--y); width: 330px; aspect-ratio: 1; container-type: inline-size; animation: vole 1.25s both; }
+.main-volante .axembot-main.droite { position: absolute; left: -7%; top: 0; animation: none; }
+@keyframes vole { 0% { transform: translate(260px, 420px) rotate(18deg); } 40% { transform: translate(4px, 16px); } 50%, 58% { transform: none; } 66% { transform: translate(4px, 16px); } 100% { transform: translate(260px, 420px) rotate(18deg); } }
+
+/* La fiche de contact : une feuille posée sur le jeu, à relire avant de donner son accord. */
+.fiche { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 14px; padding: 14px 20px; }
+.fiche h2 { grid-column: 1 / 4; align-self: center; margin: 0; }
+.fiche .demonstration { grid-column: 4 / -1; margin: 0; font-size: 14px; }
+.fiche label { grid-column: span 2; gap: 2px; font-size: 14px; }
+.fiche label:nth-of-type(-n + 2) { grid-column: span 3; }
+.fiche :is(input:not([type=checkbox]), textarea) { padding: 7px 10px; resize: none; }
+.fiche :is(.large, .accord, .boutons) { grid-column: 1 / -1; }
+.fiche .accord { gap: 10px; font-size: 16px; }
+#jeu:has(.fiche) .mon-postit { visibility: hidden; }
+.fiche > .bouton { grid-column: 1 / 4; justify-self: start; }
+.accord { display: flex; align-items: center; gap: 10px; }
+.demonstration { background: var(--bleu); color: #fff; padding: 10px 14px; border-radius: 6px; font-weight: 600; }
+
+.son { position: absolute; z-index: 3; top: 10px; left: 84px; min-height: 44px; min-width: 56px; border: 1px solid #ffffff80; border-radius: 6px; background: #0b0d12a0; color: #fff; }
+.son[aria-pressed=false] { text-decoration: line-through; opacity: .8; }
+/* Quand la caméra s’approche d’un écran, il passe sous le post-it pour ne rien cacher. */
+#jeu:has(.fiche, .lecture, .plan[data-plan=ordinateur]:not(.sort)) .son { top: 80px; left: 10px; }
+.raccourcis { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; }
+.raccourci { min-height: 36px; border: 1px solid #fff6; border-radius: 6px; background: none; color: inherit; }
+
+/* Téléphone tenu droit : l'image en haut, le reste en dessous */
+@media (max-aspect-ratio: 1/1) {
+  #jeu { width: 100%; min-height: calc(100dvh - 74px); }
+  .panneau { position: static; padding: 14px 0 60px; }
+  .dialogue, .choix { margin: 0 12px; }
+  .dialogue { gap: 26px; }
+  .dialogue:is(.de-joueur, .de-pensee) { margin-bottom: 34px; }
+  .bulle { max-width: none; }
+  .panneau, .panneau:has(> .statique + :is(.choix, .reponse)) { grid-template-columns: minmax(0, 1fr); }
+  .panneau:has(> .fenetre):has(> .dialogue) { grid-template-rows: auto; }
+  .panneau:has(> .fenetre) > .dialogue { order: -1; }
+  .panneau.panneau:has(> .jeu-postits) { grid-template-rows: minmax(128px, auto) auto; padding-top: 14px; }
+  .panneau > .jeu-postits { grid-row: 2; }
+  .panneau.panneau:has(> .jeu-postits) > .dialogue { grid-row: 1; }
+  .statique + .choix { margin: 12px; }
+  .dialogue.reponse { width: auto; margin: 12px 12px 34px; }
+  .fenetre { max-height: none; }
+  .fiche.fiche > * { grid-column: 1 / -1; }
+  .fenetre.portrait { display: block; }
+  .carton { height: 56.25cqw; bottom: auto; }
+  .a-placer, .places { grid-template-columns: repeat(3, 1fr); }
+  [data-plan=ordinateur] { transform: translateY(17.3%) scale(2.12); }
+  .cases label { font-size: 1.36cqw; }
+  .mon-postit { top: calc(56.25cqw - 62px); }
+  [data-zone=serge] span { translate: -60%; } /* Sur un écran étroit, les deux noms du fond se touchaient. */
+  [data-zone=couloir] span { translate: -43%; }
+  .scene:has(.zone) ~ .mon-postit { top: calc(56.25cqw + 12px); } /* Il couvrirait Nadia. */
+  .scene:has(.lecture, [data-plan=ordinateur]) ~ .mon-postit { visibility: hidden; } /* Il couvrirait l'écran. */
+  #jeu#jeu .son { inset: auto 10px 4px auto; } /* Sous l'image : elle ne cache ni la multiprise ni un personnage. */
+}
+/* Téléphone couché : le mini-jeu et sa bulle tiennent sans défiler. */
+@media (max-height: 440px) and (min-aspect-ratio: 1/1) {
+  .panneau.panneau:has(> .jeu-postits) { padding-top: 8px; }
+  .statique + .choix .option { min-height: 40px; padding: 6px 12px; font-size: 14px; line-height: 1.2; text-align: right; }
+  .statique + .choix { margin-right: 10px; gap: 6px; }
+  .statique:has(+ .choix) .texte { font-size: 14px; line-height: 1.3; }
+  .statique:has(+ .choix) .portrait-de { width: 54px; }
+  .jeu-postits { padding: 8px 14px; }
+  .fiche { gap: 4px 12px; padding: 8px 16px; }
+  .fiche h2 { font-size: 19px; }
+  .fiche .demonstration { margin-right: 44px; padding: 4px 8px; font-size: 12px; }
+  .a-placer { min-height: 62px; margin-bottom: 6px; }
+  .jeu-postits .postit, .place:not(.postit) { min-height: 62px; font-size: 14px; }
+  .jeu-postits .message { margin: 4px 0 0; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .axembot, .axembot *, .main-volante, .tremble, .plan, .zone, .icone { animation: none !important; }
+}

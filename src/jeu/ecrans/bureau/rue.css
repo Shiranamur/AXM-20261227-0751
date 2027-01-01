@@ -1,0 +1,43 @@
+/* La rue devant AXEM. Toutes les places sont en % du dessin decor-rue. */
+.rue { opacity: 0; visibility: hidden; background: #070b18; transition: opacity 1.4s 1.5s, visibility 0s 1.5s; }
+[data-scene=fenetre] .rue { opacity: 1; visibility: visible; }
+.zoom { position: absolute; inset: 0; transform-origin: 56% 94%; }
+[data-scene=fenetre] .zoom { animation: avance 12s ease-out both; }
+@keyframes avance { to { transform: scale(1.14); } }
+
+/* Axem Bot va d'une fenêtre à l'autre. À la dernière, il attend la souris, puis il repart. */
+.etage { position: absolute; inset: 0; pointer-events: none; mask: var(--vitres) 0 0 / 100% 100%; }
+.etage .axembot { right: auto; left: 32.4%; top: 42.4%; width: 3.1%; translate: -50% -50%; animation: none; filter: brightness(.82) contrast(1.25) sepia(.2) drop-shadow(0 0 .1cqw #4a2c0c) drop-shadow(0 0 .25cqw #6b3f12); }
+.etage .axembot :is(.halo, .axembot-carnet) { display: none; }
+[data-scene=fenetre] .etage .axembot { animation: visite 30s 2s ease-in-out infinite both; }
+@keyframes visite {
+  0%, 2% { left: 32.4%; top: 42.4%; }
+  6%, 10% { left: 37.8%; top: 41.6%; }
+  17%, 21% { left: 49.8%; top: 40%; }
+  25% { left: 55.8%; top: 39.2%; }
+  29% { left: 63.1%; top: 39.1%; }
+  34%, 48% { left: 72.4%; top: 41.6%; }
+  55%, 60% { left: 63.1%; top: 39.1%; }
+  65%, 70% { left: 55.8%; top: 39.2%; }
+  78%, 83% { left: 43.9%; top: 40.8%; }
+  92%, 100% { left: 32.4%; top: 42.4%; }
+}
+
+/* La souris : le trottoir, les bandes blanches, la gouttière, la corniche, puis la dernière fenêtre. */
+.souris-rue { position: absolute; left: 102%; top: 98%; width: 2.3cqw; height: auto; translate: -50% -60%; rotate: -48deg; filter: brightness(.75); opacity: 0; }
+[data-scene=fenetre] .souris-rue { animation: escapade 10s 2.8s linear both, trotte .14s infinite alternate; }
+@keyframes escapade {
+  0% { left: 102%; top: 98%; opacity: 1; }
+  9% { left: 89.3%; top: 93.4%; rotate: -48deg; }
+  28% { left: 72.6%; top: 88.6%; rotate: -48deg; scale: .85; }
+  31% { left: 73.6%; top: 87%; rotate: 30deg; scale: .8; }
+  36% { left: 75.7%; top: 84%; rotate: 42deg; scale: .7; }
+  /* Elle s'arrête en chemin, pour vérifier que personne ne regarde. */
+  58%, 64% { left: 75.7%; top: 64%; rotate: 42deg; scale: .62; }
+  86% { left: 75.7%; top: 46%; rotate: 42deg; scale: .55; }
+  90% { left: 74.8%; top: 45.6%; rotate: -48deg; scale: .55; opacity: 1; }
+  96% { left: 73%; top: 43.6%; rotate: -30deg; scale: .5; opacity: 1; }
+  100% { left: 72.4%; top: 43%; rotate: -30deg; scale: .45; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) { [data-scene=fenetre] :is(.zoom, .souris-rue, .etage .axembot) { animation: none; } .etage .axembot { left: 49.8%; top: 40%; } }

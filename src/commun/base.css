@@ -1,0 +1,27 @@
+:root {
+  --bleu: #2349ff;
+  --creme: #faf6ea;
+  --encre: #0b0d12;
+  --titre: Fraunces, serif;
+  --texte: 'Instrument Sans', system-ui, sans-serif;
+  --marque: 'Marque AXEM', var(--titre);
+  --main: Caveat, cursive;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; font: 16px/1.5 var(--texte); }
+/* Le nom AXEM, dans les lettres de leur logo : Fraunces très grasse et arrondie. Le fichier ne contient que les lettres d'AXEM, IA et Axem Bot. */
+@font-face { font-family: 'Marque AXEM'; font-weight: 900; font-display: block; src: url(./marque/marque-axem.woff2) format('woff2'); }
+.marque { font-family: var(--marque); font-weight: 900; white-space: nowrap; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #7f97ff; outline-offset: 2px; }
+.bouton {
+  min-height: 44px; padding: 8px 18px; border: 0; border-radius: 6px;
+  background: var(--bleu); color: #fff; font-weight: 600;
+}
+.bouton:hover { filter: brightness(1.15); }
+.pages { display: flex; justify-content: flex-end; gap: 4px; padding: 2px 12px; background: var(--encre); font-size: 13px; line-height: 20px; }
+.pages a { padding: 6px 8px; color: #faf6eaaa; text-decoration: none; white-space: nowrap; }
+.pages a:is(:hover, [aria-current]) { color: var(--creme); }
+.pages a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bouton.discret { background: none; color: inherit; border: 1px solid currentColor; }

@@ -1,0 +1,7 @@
+{
+  "coverageCommand": "npm run couverture",
+  "coverageFile": "coverage/coverage-final.json",
+  "include": ["src/**"],
+  "max": 6,
+  "minLines": 1
+}

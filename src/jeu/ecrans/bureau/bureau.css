@@ -1,0 +1,189 @@
+/* Chaque lumière est un nombre de 0 à 1. @property permet au CSS de l'animer. */
+@property --ambiance{syntax:"<number>";inherits:true;initial-value:0}
+@property --ecran{syntax:"<number>";inherits:true;initial-value:0}
+@property --fenetre{syntax:"<number>";inherits:true;initial-value:0}
+.bureau{background:#000;isolation:isolate;
+ --t:1.2s;transition:--ambiance var(--t),--lampe var(--t),--ecran var(--te,var(--t)),--fenetre var(--t)}
+.bureau>*,.camera>*,.decor-bureau>*{position:absolute;inset:0}
+
+/* Les états du décor : le JS change data-scene, le CSS fait le reste. */
+.bureau[data-scene=login]{--ambiance:.06;--ecran:1;--fenetre:.35}
+.bureau[data-scene=calme]{--ambiance:.3;--ecran:1;--fenetre:.3;--lampe:1;--t:.5s}
+.bureau[data-scene=chaos]{--ambiance:.3;--ecran:1;--fenetre:.3;--lampe:1;--t:.12s}
+/* Le voyant rouge monte pendant le chaos. --depuis le reprend où il en était quand le courant revient. */
+[data-scene=chaos] .camera{animation:voyant 35s linear var(--depuis,0s) both}
+@keyframes voyant{from{--voyant:0}to{--voyant:1}}
+.bureau[data-scene=noir]{--ambiance:.02;--fenetre:.16;--t:.04s;--te:1s}
+/* Les yeux s'habituent au noir : la pièce et la fenêtre s'éclaircissent lentement. */
+.bureau[data-scene=lueur]{--ambiance:.13;--fenetre:1;--t:14s}
+.bureau[data-scene=fenetre]{--ambiance:.13;--fenetre:1;--t:2s}
+.bureau:is([data-scene=matin],[data-scene=fin]){--ambiance:.95;--ecran:1;--fenetre:.8;--lampe:.7;--t:2.5s}
+
+.camera{transform-origin:0 27%;transition:transform 0s}
+[data-scene=fenetre] .camera{transform:scale(6.5);transition:transform 2.8s cubic-bezier(.6,0,.3,1)}
+.decor-bureau{background:var(--image) center/100% 100%}
+.nuit{background:#2c4684;mix-blend-mode:multiply;clip-path:polygon(0 0,15.65% 0,15.95% 44.6%,0 64.8%);transition:opacity 2s}
+.bureau:is([data-scene=matin],[data-scene=fin]) .nuit{opacity:0}
+[data-scene=lueur] .nuit{opacity:.7;transition-duration:14s}
+[data-scene=fenetre] .nuit{opacity:.7}
+/* La vue est posée à la place de la vitre, sous les lumières ; l'étage d'AXEM brille par-dessus. */
+.vue,.g-etage{clip-path:polygon(0 0,15.65% 0,15.95% 44.6%,0 64.8%)}
+:is(.vue,.g-etage)>*{position:absolute;left:0;top:0;width:16%;height:65%;object-fit:fill}
+.de-jour{opacity:0;transition:opacity 2s}
+.bureau:is([data-scene=matin],[data-scene=fin]) .de-jour{opacity:1}
+.g-etage{opacity:var(--fenetre)}
+.bureau:is([data-scene=matin],[data-scene=fin]) :is(.g-etage,.g-fenetre){opacity:0}
+.cables,.cables svg{position:absolute;inset:0;width:100%;height:100%}
+.cables{filter:drop-shadow(0 .25cqw .2cqw #0008)}
+/* Ce qui est derrière l'écran est découpé à sa forme : la multiprise, sa lueur, et la souris qui s'y cache. */
+.derriere{position:absolute;inset:0;mix-blend-mode:screen}
+:is(.decor-bureau,.lumieres)>.derriere{mix-blend-mode:normal}
+.lumieres>.derriere{z-index:1}
+.piste,.derriere{clip-path:polygon(0 0,28.6% 0,28.6% 59.4%,71.4% 59.4%,71.4% 0,100% 0,100% 100%,0 100%)}
+/* Le dernier post-it, froissé, tombe hors de l'image. */
+.objet.boulette{left:72%;top:0;width:6%;height:10%;visibility:hidden}
+[data-scene=fin] .boulette{visibility:visible;animation:tombe 1.5s cubic-bezier(.5,0,.9,.5) .3s both}
+@keyframes tombe{from{transform:translateY(-7cqw)}to{transform:translate(-9cqw,62cqw) rotate(-400deg)}}
+
+/* Le cadre au mur, vide sur le dessin. Sa vitre penche : ses côtés suivent ceux du cadre. */
+.decor-bureau>:is(.poster,.affiche){inset:auto;left:80.95%;top:7.8%;width:15.85%;height:20.9%;transform:skewX(-4.6deg)}
+.poster{overflow:hidden;box-shadow:0 0 .5cqw #000 inset}
+.poster .visuel{width:100%;height:100%;object-fit:cover;object-position:50% 72%;filter:brightness(.6) saturate(.8)}
+.decor-bureau>.affiche{display:grid;place-content:center;background:#07120b;box-shadow:inset 0 0 1.4cqw #000;color:#c4ffd2;font:600 1.75cqw/1.3 ui-monospace,Menlo,Consolas,monospace;white-space:pre-line;text-shadow:0 0 .6cqw #35ff70;opacity:0}
+.affiche>span{transform:skewX(4.6deg)}
+[data-scene=chaos] .affiche.allumee{opacity:1;transition:opacity .7s steps(5)}
+
+/* L'affiche vue de près, avec son cartel de musée. */
+.loupe{position:absolute;inset:0;z-index:4;display:flex;align-items:flex-end;justify-content:center;gap:22px;padding:14px 20px;background:#0b0d12e8;cursor:zoom-out;animation:arrive .3s}
+.loupe .visuel{flex:none;width:min(66%,calc((56.25cqw - 28px)*1.19));height:auto;aspect-ratio:872/732;object-fit:cover;border:min(1.1cqw,12px) solid #2e2f2d;box-shadow:0 10px 40px #000}
+.cartel{display:grid;gap:6px;max-width:250px;padding:12px 16px;background:#f6f1e4;color:#23231f;box-shadow:0 3px 8px #0009}
+.cartel b{font:500 21px/1.15 Fraunces,serif}.cartel span{font-size:15px;line-height:1.35;font-style:italic}
+.fermer-loupe{position:absolute;top:10px;right:10px;min-height:44px;padding:0 16px;border:1px solid #ffffff80;border-radius:6px;background:#0b0d12;color:#fff}
+@media(max-aspect-ratio:1/1){.loupe{flex-direction:column;align-items:center}.loupe .visuel{width:100%}}
+@media(max-height:440px) and (min-aspect-ratio:1/1){.loupe{padding:8px 10px;gap:12px}.loupe .visuel{width:min(62%,calc((56.25cqw - 16px)*1.19))}.cartel{max-width:180px;padding:9px 12px}.cartel b{font-size:18px}.cartel span{font-size:14px}}
+
+/* La carte de lumière : des dégradés additionnés, puis multipliés sur le décor. */
+.lumieres{mix-blend-mode:multiply;background:color-mix(in srgb,#fff calc(var(--ambiance)*100%),#010205)}
+.lumieres i,.lueurs i{position:absolute;inset:0;mix-blend-mode:screen}
+.l-ecran{opacity:calc(var(--ecran)*.75);background:radial-gradient(46% 66% at 50% 45%,#8fb4ff,#3b62c066 50%,#0000 100%)}
+.l-fenetre{opacity:var(--fenetre);background:radial-gradient(75% 95% at 5% 34%,#dbe4ff,#6d86c477 40%,#0000 100%)}
+/* Le plafonnier éclaire un peu plus le mur autour du cadre. */
+.l-plafond{opacity:0;background:radial-gradient(17% 27% at 88.8% 17%,#cfc4a8,#8a806a88 55%,#0000 100%)}
+:is([data-scene=calme],[data-scene=chaos]) .l-plafond{opacity:.4}
+/* Les lueurs passent par-dessus tout : ce qui éclaire brille. */
+.lueurs{pointer-events:none;mix-blend-mode:screen}
+.g-fenetre{opacity:calc(var(--fenetre)*.55);background:radial-gradient(16% 30% at 7% 26%,#ffe0a0,#ffc96a44 45%,#0000 100%)}
+
+
+.ecran{inset:auto;left:var(--moniteur-x);top:var(--moniteur-y);width:var(--moniteur-l);height:var(--moniteur-h);overflow:hidden;background:#0c1730;opacity:var(--ecran);font-size:1.25cqw;line-height:1.25;color:#e9efff}
+.ecran>div{position:absolute;inset:0;padding:1.4cqw}
+.session{display:grid;place-content:center;justify-items:center;gap:.9cqw;text-align:center}
+.session b{font:500 2.1cqw/1.1 Fraunces,serif}
+.session button{background:#2349FF;color:#fff;border:0;border-radius:.4cqw;padding:.6cqw 2cqw;font-weight:600}
+/* À la coupure, l'écran s'éteint en une seconde : le noir vient des bords et se referme vers le milieu. */
+@property --ouverture{syntax:"<percentage>";inherits:false;initial-value:0%}
+[data-scene=noir] .ecran{opacity:1;mask:radial-gradient(ellipse,#000 var(--ouverture),#0000 calc(var(--ouverture)*1.5));animation:referme 1s cubic-bezier(.3,0,.7,1) both}
+[data-scene=noir] .ecran *{pointer-events:none!important}
+@keyframes referme{from{--ouverture:105%}to{--ouverture:0%}}
+/* Les notifications : trois au plus, en bas à droite, au-dessus de la barre des tâches. */
+.mails{display:flex;flex-direction:column;justify-content:flex-end;gap:.25cqw;padding:0!important;left:auto!important;top:auto!important;right:.5cqw!important;bottom:2.9cqw!important;width:16.5cqw;pointer-events:none}
+.mails button{display:grid;text-align:left;font:inherit;cursor:pointer;pointer-events:auto;border:0;background:#fffffff2;color:#0B0D12;padding:.25cqw .5cqw;border-left:.25cqw solid #2349FF;border-radius:.2cqw;box-shadow:0 .15cqw .5cqw #0005;font-size:.97cqw;line-height:1.25;animation:entre .25s}
+.mails button:hover{background:#dfe7ff}
+.mails button>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mails button>span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.barre{z-index:1;top:auto!important;height:2.4cqw;padding:0 .6cqw!important;display:flex;align-items:center;gap:.6cqw;background:#1b2233;color:#e9efff;font-size:1.02cqw}
+.barre>*{padding:.2cqw .6cqw;border-radius:.2cqw;white-space:nowrap}
+.onglet-mails{position:relative;background:#2f3a55;color:inherit;border:0;font:inherit;cursor:pointer}
+.onglet-mails::after{content:"";position:absolute;inset:-1cqw -.5cqw}
+.onglet-mails:hover{background:#40507a}
+.erreur{inset:22% 43% auto 5%!important;padding:0 0 .8cqw!important;display:grid;justify-items:center;gap:.7cqw;background:#f4f6f3;color:#0B0D12;border:1px solid #0B0D12;border-radius:.3cqw;box-shadow:0 .4cqw 1.4cqw #0008;font-size:1.2cqw;text-align:center;cursor:pointer}
+.erreur[hidden]{display:none}
+.erreur b{justify-self:stretch;background:#b01c0c;color:#fff;padding:.3cqw .7cqw;text-align:left}
+.erreur p{margin:0;padding:0 1cqw}
+.erreur button{background:#2349FF;color:#fff;border:0;border-radius:.3cqw;font:inherit;padding:.3cqw 1.4cqw;cursor:pointer}
+.compteur{display:inline-block;background:#d9341f;color:#fff;border-radius:1cqw;padding:0 .45cqw;margin-left:.3cqw}
+.fichier{background:#24513a}
+.heure{margin-left:auto}
+@keyframes entre{from{transform:translateX(30%);opacity:0}}
+/* Le matin : une boîte vide, puis un seul mail. Le rapport s'ouvre sur l'écran, et la caméra s'en approche. */
+.boite{background:#FAF6EA;color:#0B0D12;padding:0 0 2.4cqw!important;display:grid;grid-template-rows:auto 1fr}
+.boite b{padding:.7cqw 1.2cqw;background:#e6e0cf;font:500 1.6cqw/1.1 Fraunces,serif}
+.boite p{margin:0;place-self:center;color:#0b0d12a0;font-size:1.3cqw}
+.boite button{align-self:start;display:grid;gap:.2cqw;padding:.9cqw 1.2cqw;text-align:left;font:inherit;color:inherit;background:#fff;border:0;border-left:.4cqw solid #2349FF;box-shadow:0 .15cqw .6cqw #0003;cursor:pointer;animation:tombe-mail .5s cubic-bezier(.3,1.5,.5,1),appelle 2s 1s infinite}
+.boite button:hover{background:#dfe7ff}
+.boite button strong{font-size:1.5cqw}
+@keyframes tombe-mail{from{transform:translateY(-6cqw);opacity:0}}
+@keyframes appelle{50%{background:#dfe7ff}}
+.rapport{background:#FAF6EA;color:#0B0D12;padding:1cqw 1.4cqw 3cqw!important;overflow:auto;display:grid;grid-template:auto 1fr auto/1.25fr 1fr;gap:.8cqw;font-size:1.12cqw;line-height:1.3}
+.rapport h2{grid-area:1/1;align-self:center;margin:0;font:500 1.8cqw/1.1 Fraunces,serif}
+.rapport section{background:#fff;border-radius:.4cqw;padding:.8cqw 1cqw;box-shadow:0 .1cqw .4cqw #0002}
+.rapport h3{margin:0 0 .5cqw;font:600 1em/1.2 'Instrument Sans',sans-serif;color:#2349FF}
+.rapport ul{display:grid;gap:.5cqw;margin:0;padding:0;list-style:none}
+.rapport li{position:relative;padding-left:1.9cqw}
+.rapport li>*{display:block}
+.rapport li::before{content:"";position:absolute;left:0;top:.1cqw;width:1.15cqw;height:1.15cqw;border:.13cqw solid #0B0D12;border-radius:.2cqw}
+.rapport .faites{grid-area:2/1}
+.rapport .avis{grid-area:2/2}
+.rapport .faites li::before{content:"✓";display:grid;place-items:center;background:#24513a;border-color:#24513a;color:#fff;font-size:.95cqw;font-weight:700;line-height:1}
+.rapport .a-faire{grid-column:1/-1;border-left:.35cqw solid #f2cf3d}
+.rapport .a-faire li{font-weight:600}
+.rapport p{margin:0 0 .3cqw}
+.rapport .note{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:.4cqw}
+.rapport .note b{font:500 2.2cqw/1 Fraunces,serif}
+.etoiles{grid-column:1/-1;justify-self:start;font-size:1.5cqw;line-height:1.2;letter-spacing:.1cqw;color:#0000;background:linear-gradient(90deg,#e0a300 var(--note),#d8d2c2 0);background-clip:text;-webkit-background-clip:text}
+.rapport small{font-size:.95cqw;color:#0b0d12a8}
+.rapport button{grid-area:1/2;justify-self:end;min-height:0;background:#2349FF;color:#fff;border:0;border-radius:.4cqw;padding:.45cqw 1.3cqw;font:inherit;font-weight:600;cursor:pointer}
+.bureau:is([data-scene=matin],[data-scene=fin]) .camera{transform-origin:50% 32.7%;transition:transform .9s cubic-bezier(.5,0,.2,1)}
+.bureau:is(.lecture,.contact) .camera{transform:translateY(15%) scale(1.9)}
+/* La fiche de contact, à la taille de l'écran dessiné. */
+.page-contact{background:#FAF6EA;color:#0B0D12;padding:.9cqw 1.3cqw 2.9cqw!important}
+.contact .page-contact{visibility:visible!important}
+.page-contact .fiche{height:100%;gap:.45cqw 1cqw;padding:0;align-content:space-between}
+.page-contact .fiche h2{font:500 1.55cqw/1.1 Fraunces,serif}
+.page-contact .fiche .demonstration{margin:0;padding:.4cqw .6cqw;border-radius:.3cqw;font-size:.88cqw;line-height:1.2}
+.page-contact .fiche label{gap:.15cqw;font-size:.95cqw;line-height:1.2}
+.page-contact .fiche :is(input:not([type=checkbox]),textarea){padding:.3cqw .5cqw;border-width:.08cqw;border-radius:.3cqw;font-size:1.1cqw;line-height:1.25}
+.page-contact .fiche .accord{gap:.6cqw;font-size:1.1cqw}
+.page-contact .fiche input[type=checkbox]{width:1.4cqw;height:1.4cqw}
+.page-contact .boutons{gap:.6cqw}
+.page-contact .bouton{min-height:0;padding:.4cqw 1.2cqw;border-radius:.35cqw;font-size:1.1cqw;line-height:1.3}
+.page-contact p.large{margin:0;font-size:1.3cqw;line-height:1.35}
+.bureau.range .fichier{display:none}
+@media(max-aspect-ratio:1/1){.bureau.lecture .camera{transform:translateY(17%) scale(2.1)}.rapport{font-size:1.22cqw;gap:.5cqw}.rapport section{padding:.6cqw .7cqw}.rapport ul{gap:.3cqw}}
+.ecran>div{visibility:hidden}
+[data-scene=login] .session,[data-scene=calme] .tableur,:is([data-scene=chaos],[data-scene=noir]) :is(.tableur,.mails,.barre),[data-scene=calme] .barre,:is([data-scene=calme],[data-scene=chaos]) .erreur,:is([data-scene=matin],[data-scene=fin]) .barre,:is([data-scene=matin],[data-scene=fin]):not(.lecture) .boite,.lecture .rapport{visibility:visible!important}
+
+[data-scene=fenetre] .toucher{display:none}
+.vitre{inset:auto;left:0;top:0;width:16%;height:65%;min-width:44px;background:none;border:0;display:none}
+[data-scene=lueur] .vitre{display:block}
+/* Chaque objet se touche au bon moment : la multiprise pour couper le courant, puis le remettre, la lampe tant qu'il y a du courant. */
+.bureau:not([data-scene=chaos],[data-scene=noir],[data-scene=lueur]) .toucher.multiprise,.bureau:is([data-scene=login],[data-scene=noir],[data-scene=lueur],[data-scene=fenetre]) .toucher:is(.lampe,.cadre-au-mur),.bureau:is(.lecture,.contact,:has(.affiche.allumee)) .cadre-au-mur{display:none}
+
+.bureau .decor-bureau .postit{position:absolute;font-size:1.14cqw;line-height:1.02;padding:.2cqw;white-space:pre-line;rotate:-2deg}
+.bureau .postit:nth-child(2n){rotate:2.5deg}
+.bureau .postit:nth-child(3){rotate:-4deg}
+/* Le post-it corné est déjà dessiné de travers : c'est le texte qui tourne. */
+.bureau .decor-bureau .postit:nth-child(5){background-image:url(../../assets/objets/postit-corne.webp);rotate:none;padding:0 .3cqw 1.1cqw 0;scale:1.2;font-size:.98cqw}
+.bureau .postit:nth-child(5)>span{rotate:-13deg}
+.bureau.range .postits{display:none}
+.tableur{background:#f4f6f3;color:#0B0D12;font-size:1cqw;padding:.6cqw!important}
+.tableur b{display:block;font-size:1cqw;margin-bottom:.4cqw}
+.cellules{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#b9c4bb;border:1px solid #b9c4bb}
+.cellules button{border:0;background:#fff;color:inherit;font-size:1.2cqw;padding:.6cqw .6cqw;text-align:right}
+.pied{display:flex;align-items:center;gap:.4cqw;margin-top:.7cqw;font-size:1cqw;white-space:nowrap}
+.reste-erreurs{padding:.35cqw .5cqw;border-radius:.3cqw;background:#ffd9d4;color:#b01c0c;font-weight:600}
+.insiste{animation:tremble .35s}
+.enregistrer{position:relative;padding:.35cqw .7cqw;border:0;border-radius:.3cqw;background:#c5ccd0;color:#0b0d12b0;font:inherit;font-weight:600;cursor:pointer}
+.enregistrer::after{content:"";position:absolute;inset:-.7cqw -.5cqw}
+.cellules .cassee{background:#ffd9d4;color:#b01c0c;font-weight:600}
+.indice .nuage{display:inline-block;font-size:calc(1em + var(--tension)*.5em);animation:pense 7s both}
+.indice .reste{animation:entre-doux .8s both}
+@keyframes entre-doux{from{opacity:0}}
+@keyframes pense{0%,100%{opacity:0}8%,85%{opacity:1}}
+/* Les pensées du joueur, au-dessus du clavier : les ronds descendent vers lui, qui est assis devant l'écran. */
+.indice{inset:auto 0 8% 14%!important;margin:0;width:62%;text-align:center;font-size:max(13px,1.6cqw);line-height:1.25;pointer-events:none}
+.indice .nuage::before{left:50%;bottom:-15px}
+.indice .nuage::after{left:calc(50% + 16px);bottom:-27px}
+[data-scene=lueur] .indice .nuage{--papier:#cfc9b8}
+@media(max-aspect-ratio:1/1){.indice{inset:auto 0 26px 5%!important;width:80%;font-size:12px}.indice .nuage{padding:16px 24px 15px}}
+@media(prefers-reduced-motion:reduce){.insiste,.mails button{animation:none!important}[data-scene=fenetre] .camera{transform:none;transition:none}.camera{transition:none!important}.boite button{animation:none}}

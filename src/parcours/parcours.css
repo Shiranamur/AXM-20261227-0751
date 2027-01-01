@@ -1,0 +1,22 @@
+/* Le titre est déjà dans l'image : sur grand écran, celui de la page ne sert qu'aux lecteurs d'écran. */
+body { background: var(--encre); color: var(--creme); }
+main { display: grid; place-items: center; }
+h1 { position: absolute; clip-path: inset(50%); }
+.entiere { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 36px); }
+.vignettes { display: none; }
+
+/* Sur téléphone, les six images se suivent de haut en bas, découpées dans la même grande image (1440 × 850). */
+@media (max-width: 700px) and (orientation: portrait) {
+  main { place-items: start stretch; padding: 20px 16px 32px; }
+  h1 { position: static; clip-path: none; margin: 0 0 20px; font: 500 38px/1.1 var(--titre); }
+  .entiere { display: none; }
+  .vignettes { display: grid; gap: 28px; margin: 0; padding: 0; list-style: none; }
+  .vignettes li {
+    --x: 0; --y: 0;
+    aspect-ratio: 434 / 332; background-image: url(./parcours.jpg); background-size: calc(1440 / 434 * 100%) auto;
+    background-position: calc((46 + var(--x) * 458) / (1440 - 434) * 100%) calc((138 + var(--y) * 355) / (850 - 332) * 100%);
+  }
+  .vignettes li:nth-child(3n + 2) { --x: 1; }
+  .vignettes li:nth-child(3n) { --x: 2; }
+  .vignettes li:nth-child(n + 4) { --y: 1; }
+}
